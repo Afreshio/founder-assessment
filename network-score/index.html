@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkedIn network score</title>
+<meta name="claude:search" content="A calculator that scores a LinkedIn network out of 100 for product marketing, startups, CEOs, investors and the companies a person wants to reach. The person drops in the connections file LinkedIn gives them, sees bars for each area, a line of the score over time, the people behind it and what would raise it. Opens on made-up sample data. Salmon page with cream panels, deep blue and claret.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+body{color-scheme:light}
+:root{--page:#fff1e5;--card:#fffaf5;--line:#e6cfbb;--ink:#2b2420;--soft:#655a52;--blue:#0f5499;--claret:#990f3d;--track:#d9ebf5}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 "Source Sans 3",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,50px) max(16px,calc((100vw - 1120px)/2),4vw)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(25px,3.2vw,32px)}h3{font-size:19px;line-height:1.25;margin:0 0 10px}
+p{margin:0}a{color:var(--blue)}
+.lead{margin:12px 0 20px;max-width:62ch;font-size:19px}.intro{margin:8px 0 20px;max-width:66ch;color:var(--soft)}.note{font-size:15px;color:var(--soft)}
+button,.file{font:600 16px "Source Sans 3",Arial,sans-serif;min-height:44px;padding:9px 18px;border-radius:6px;border:1px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer}
+.file,.main{background:var(--blue);color:#fff;display:inline-block}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+button:focus-visible,.file:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.load{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:20px}.load p{flex:1 1 300px}
+body.drag .dash{outline:4px dashed var(--claret);outline-offset:4px}
+.dash{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dash header{background:var(--blue);color:#fff;padding:14px 22px;display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline}.dash header b{font-size:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.cols>div{padding:20px 22px}.cols>div+div{border-left:1px solid var(--line)}
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}.big strong{font:600 76px/1 "Source Serif 4",Georgia,serif;color:var(--blue)}.big span{font-size:18px}
+.row{margin-bottom:13px}.row div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:16px}.row div:first-child span:last-child{flex:none}
+.bar{height:16px;background:var(--track);border-radius:3px;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
+svg{display:block;width:100%;height:190px;overflow:visible}svg text{font:14px "Source Sans 3",Arial,sans-serif;fill:var(--soft)}
+#tip{min-height:23px;font-size:15px;color:var(--soft);margin-bottom:14px}
+.next{border-top:1px solid var(--line);padding-top:16px}
+.white{background:var(--card);border-block:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+#people{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+#people li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:16px;overflow-wrap:anywhere}
+#people small{display:block;font-size:15px;color:var(--soft)}#people button{flex:none;padding:6px 12px;font-size:14px;border-color:var(--line)}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}label{font-weight:600;display:block}label small{font-weight:400;color:var(--soft);display:block;font-size:15px}
+textarea,select{width:100%;font:16px/1.45 "Source Sans 3",Arial,sans-serif;color:var(--ink);background:#fff;border:1px solid #b99f89;border-radius:6px;padding:10px;margin-top:6px}textarea{min-height:108px;resize:vertical}select{min-height:44px}
+.imp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:22px}.imp label{font-size:16px}
+#miss{margin-top:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:16px}th,td{text-align:left;vertical-align:top;padding:12px 16px;border-top:1px solid var(--line)}thead th{background:var(--claret);color:#fff;border:0}tbody th{width:20%}td:last-child{width:22%}
+.limits{margin:18px 0 0;padding-left:20px;max-width:72ch}.limits li{margin-bottom:6px}
+.how{background:var(--blue);color:#fff}.how a{color:#fff}.how ol{margin:16px 0 26px;padding-left:22px;max-width:66ch}.how li{margin-bottom:6px}.how button{border-color:#fff;background:#fff}.how p{max-width:62ch}.how .act{margin:16px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){.cols,.set,#people{grid-template-columns:minmax(0,1fr)}.cols>div{padding:18px 16px}.cols>div+div{border-left:0;border-top:1px solid var(--line)}.imp{grid-template-columns:repeat(2,minmax(0,1fr))}.dash header{padding:14px 16px}thead{display:none}table,tbody,tr,tbody th,td{display:block;width:auto!important}tr{border-top:1px solid var(--line);padding:10px 0}tbody th,td{border:0;padding:3px 16px}}
+</style></head><body>
+
+<section class="band">
+<h1>How strong is your LinkedIn network?</h1>
+<p class="lead">Score it for the people you want to be connected to, and watch it change as you add to it.</p>
+<div class="load"><label class="file">Choose your Connections.csv<input type="file" id="file" accept=".csv,text/csv"></label><button type="button" id="reset" hidden>Back to the sample</button>
+<p class="note" id="msg" aria-live="polite"></p></div>
+<div class="dash">
+<header><b id="who"></b><span id="size"></span></header>
+<div class="cols">
+<div><div class="big"><strong id="score"></strong><span id="band"></span></div><div id="bars"></div></div>
+<div><h3>Score over time</h3><svg id="line" role="img"></svg><p id="tip"></p>
+<div class="next"><h3>What would raise it most</h3><p id="next"></p></div></div>
+</div></div>
+</section>
+
+<section class="band white">
+<h2>The people behind the score</h2>
+<p class="intro">Most senior first. The sorting works from job titles, so it makes mistakes. Press Remove on anyone who doesn't belong and the score updates.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Area"></div>
+<ul id="people"></ul><button type="button" id="more"></button> <button type="button" id="undo" hidden>Put removed people back</button>
+</section>
+
+<section class="band">
+<h2>Who do you want to be connected to?</h2>
+<p class="intro">Add the companies and roles that matter for your next move. They become the fifth area of the score.</p>
+<div class="set">
+<label for="cos">Companies<small>One per line</small><textarea id="cos"></textarea></label>
+<label for="roles">Job titles<small>One per line. Part of a title is enough.</small><textarea id="roles"></textarea></label>
+</div>
+<p id="miss"></p>
+<div class="imp" id="imp"></div>
+</section>
+
+<section class="band white">
+<h2>How the score works</h2>
+<p class="intro">Each person earns points in every area they fit: 3 for a top leader, 2 for a director, principal or lead, and 1 for everyone else. An area reaches 100 at the points shown. Your score is the average of the areas, weighted by how much each matters to you.</p>
+<table><thead><tr><th>Area</th><th>Who counts</th><th>Points for 100</th></tr></thead><tbody id="rules"></tbody></table>
+<ul class="limits note">
+<li>It measures who you're connected to, and can't tell how well you know them.</li>
+<li>LinkedIn's file has no company size, so startup people are found by title: founders, founding team members and accelerator staff.</li>
+<li>The line over time uses the date you connected with each person and the job they have now.</li>
+<li>The points needed for 100 are a coach's starting judgment, not an industry benchmark.</li>
+</ul>
+</section>
+
+<section class="band how">
+<h2>Get your connections file</h2>
+<ol><li>On LinkedIn, open Settings &amp; Privacy, then Data privacy.</li><li>Choose “Get a copy of your data” and tick Connections.</li><li>LinkedIn emails you when it's ready. Unzip the download and choose Connections.csv at the top of this page.</li><li>Do it again every few months to see what's changed.</li></ol>
+<p>This page reads the file in your browser. It isn't uploaded, and Doug can't see it.</p>
+<div class="act"><button type="button" id="copy">Copy my score</button><span id="copied" aria-live="polite"></span></div>
+<p>If you'd like help deciding who to talk to first, paste your score into an email to me and suggest a time for a 30-minute Zoom.</p>
+<p style="margin-top:18px;font-size:16px">Doug Stevenson, San Francisco<br>doug@afresh.io · <a href="https://www.linkedin.com/in/douglasstevenson">linkedin.com/in/douglasstevenson</a></p>
+</section>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ---- scoring rules: change these to retune ----
+const AREAS=[
+ {k:'pmm',n:'Product marketing',full:150,who:'Product marketers at any level, plus CMOs and VPs or heads of marketing',add:'heads of product marketing or CMOs'},
+ {k:'startup',n:'Startup ecosystem',full:120,who:'Founders, founding team members, stealth startups and accelerators',add:'startup founders'},
+ {k:'ceo',n:'CEOs',full:90,who:'Chief executives, leaving out solo consultants, coaches and freelancers',add:'CEOs'},
+ {k:'investor',n:'Investors',full:90,who:'Partners and investment staff at venture and private equity firms, and angel investors',add:'investors at partner level'},
+ {k:'target',n:'Your targets',full:60,who:'Anyone at a company, or with a job title, on your own list',add:'senior people from your target list'}];
+const SOLO=/self[- ]?employed|freelanc|independent|consult|coach|fractional/,AIDE=/\bassistant\b|chief of staff|office of the|\bto (the )?(ceo|founder)/;
+const FIRM=/\b(ventures?|capital|vc|private equity|growth equity|angels|sequoia|andreessen|a16z|accel|benchmark|greylock|khosla|kleiner|lightspeed|index ventures|bessemer|insight partners|general catalyst|nea|first round|founders fund|union square|fund)\b/;
+const NOTFIRM=/capital one|human capital|venture for america/;
+const INVEST=/\bventure (partner|capital|capitalist|scout|investor)|\binvestor\b(?! relations)|\bgeneral partner\b|\binvesting partner\b|\binvestment (partner|principal|associate|director|manager)|\bangel\b|\bvc\b/;
+const FIRMROLE=/\b(partner|principal|associate|founder|co-?founder|managing director|analyst|scout|invest\w*)\b/,SUPPORT=/market|counsel|talent|recruit|people|assistant|partnerships|partner (manager|success|sales)|relations|engineer|software/;
+const TOP=/\b(c[a-z]o|chief|founder|co-?founder|president|[se]?vp|vice president|head)\b/,MID=/\b(director|principal|lead|leader|group|staff|founding|(senior|sr\.?) manager)\b/;
+const word=(hay,needle)=>new RegExp('(^|[^\\p{L}\\p{N}])'+needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}\\p{N}])','u').test(hay);
+function classify(p,cos,roles){
+ const t=p.title.toLowerCase().replace(/\b(former|formerly|ex|retired)[- ]+[^,|;]*/g,' '),c=p.co.toLowerCase(),out={};
+ const aide=AIDE.test(t),solo=SOLO.test(t)||SOLO.test(c),firm=FIRM.test(c)&&!NOTFIRM.test(c);
+ const lvl=!aide&&TOP.test(t)?3:MID.test(t)?2:1;
+ if(/product market(ing|er)|\bpmm\b/.test(t)||(!aide&&/\bcmo\b|chief marketing|\b([se]?vp|vice president|head)\b.*\bmarketing/.test(t)))out.pmm=lvl;
+ const inv=!aide&&((INVEST.test(t)&&!/investor relations/.test(t))||(firm&&FIRMROLE.test(t)&&!SUPPORT.test(t)));
+ if(inv)out.investor=/\bpartner\b|managing director/.test(t)?3:lvl;
+ if(!aide&&!solo&&((/\b(co-?)?founder\b|\bfounding\b/.test(t)&&!firm)||/\bstealth\b/.test(t+' '+c)||/entrepreneur in residence/.test(t)||/\by combinator\b|techstars|accelerator|incubator|500 global/.test(c)))out.startup=lvl;
+ if(!aide&&!solo&&/\bceo\b|chief executive/.test(t))out.ceo=3;
+ if(cos.some(x=>word(c,x))||roles.some(x=>word(t,x)))out.target=lvl;
+ return out}
+// ---- file reading ----
+function parseCSV(s){const R=[];let r=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'){r.push(f.replace(/\r$/,''));R.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
+function readFile(s){const R=parseCSV(s.replace(/^\uFEFF/,'')),h=R.findIndex(r=>r.some(x=>x.trim()==='First Name')&&r.some(x=>x.trim()==='Position'));if(h<0)return null;
+ const H=R[h].map(x=>x.trim()),at=(r,n)=>(r[H.indexOf(n)]||'').trim();
+ return R.slice(h+1).filter(r=>r.length>1).map((r,i)=>{const d=Date.parse(at(r,'Connected On')),url=at(r,'URL');return{id:url||'r'+i,n:(at(r,'First Name')+' '+at(r,'Last Name')).trim()||'Name not shown',u:/^https:\/\/(www\.)?linkedin\.com\//.test(url)?url:'',co:at(r,'Company'),title:at(r,'Position'),d:isNaN(d)?null:d}})}
+// ---- made-up sample ----
+function sample(){let s=7;const r=n=>(s=s*16807%2147483647)%n,F='Ana Ben Cara Dev Elle Finn Gita Hugo Ines Jon Kay Leo Mina Noor Omar Pia Raj Sol Tess Uma'.split(' '),L='Abara Brandt Costa Dunne Ekman Farrow Gupta Hale Ivers Joshi Kerr Lund Moreno Nwosu Ortiz Price Rao Stone Tran Weiss'.split(' ');
+ const T=[['Software Engineer',22],['Product Manager',14],['Account Executive',12],['Program Manager',11],['Product Marketing Manager',7],['Senior Product Marketing Manager',6],['Director of Product Marketing',3],['VP Marketing',1],['Data Scientist',9],['Recruiter',7],['Consultant',7],['Founder',3],['Co-Founder & CEO',2],['CEO',1],['Founding Engineer',2]],bag=T.flatMap(([t,n])=>Array(n).fill(t));
+ const C=['Brightloom','Harbor Data','Quillstack','Northpeak Cloud','Tallgrass AI','Fennel Labs','Copperline','Oakmere Systems','Juniper Row','Larkspur','Plumb & Co','Saltmarsh','Redwing Health','Kitebridge','Ironwood Labs','Papertrail Bank','Yarrow','Bluff Street','Candlewick','Orchard Nine','Tidewater'],V=['Lanternfish Ventures','Stonebridge Capital','Early Oak Ventures'],now=Date.now();
+ return Array.from({length:460},(_,i)=>{const vc=i%92===5,d=now-Math.pow(r(1000)/1000,1.4)*6*365*864e5;return{id:'s'+i,n:F[r(20)]+' '+L[r(20)],u:'',co:vc?V[r(3)]:C[r(C.length)],title:vc?['Partner','Principal','Associate'][r(3)]:bag[r(bag.length)],d}})}
+// ---- state ----
+let P=sample(),mine=false,tab='pmm',all=false,gone=new Set(),now;
+const KEY='network-score-settings',W=Object.fromEntries(AREAS.map(a=>[a.k,2]));
+const DC='Tallgrass AI\nNorthpeak Cloud\nAlder Robotics',DR='Head of Product Marketing';$('cos').value=DC;$('roles').value=DR;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v){$('cos').value=v.cos;$('roles').value=v.roles;for(const k in W)if([0,1,2,3].includes(v.w[k]))W[k]=v.w[k]}}catch(e){}
+const lines=i=>[...new Set($(i).value.toLowerCase().split('\n').map(x=>x.trim()).filter(Boolean))];
+$('imp').innerHTML=AREAS.map(a=>`<label for="w-${a.k}">${a.n}<select id="w-${a.k}">${['Leave out','Nice to have','Matters','Matters most'].map((t,i)=>`<option value="${i}"${W[a.k]===i?' selected':''}>${t}</option>`).join('')}</select></label>`).join('');
+$('rules').innerHTML=AREAS.map(a=>`<tr><th scope="row">${a.n}</th><td>${a.who}</td><td>${a.full} points</td></tr>`).join('');
+const live=()=>AREAS.filter(a=>W[a.k]&&(a.k!=='target'||lines('cos').length+lines('roles').length));
+const areaScore=(a,pts)=>Math.min(100,pts/a.full*100);
+const total=pts=>{const A=live(),w=A.reduce((s,a)=>s+W[a.k],0);return w?A.reduce((s,a)=>s+W[a.k]*areaScore(a,pts[a.k]||0),0)/w:0};
+const sum=L=>{const o={};for(const p of L)for(const k in p.a)o[k]=(o[k]||0)+p.a[k];return o};
+const mon=d=>new Date(d).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+function run(){
+ const cos=lines('cos'),roles=lines('roles');for(const p of P)p.a=gone.has(p.id)?{}:classify(p,cos,roles);
+ const pts=sum(P),sc=Math.round(total(pts)),A=live(),dated=P.filter(p=>p.d!==null).sort((a,b)=>a.d-b.d);now={pts,sc,A};
+ $('who').textContent=mine?'Your network':'Sample network';$('size').textContent=P.length.toLocaleString('en-US')+' connections';
+ $('score').textContent=sc;$('band').textContent='out of 100. '+(sc<30?'Early days':sc<60?'Building':sc<85?'Strong':'Very strong');
+ $('bars').innerHTML=A.map(a=>{const n=P.filter(p=>p.a[a.k]).length,v=Math.round(areaScore(a,pts[a.k]||0));return`<div class="row"><div><span>${a.n}</span><span>${n} ${n===1?'person':'people'}, <b>${v}</b></span></div><div class="bar"><i style="width:${v}%"></i></div></div>`}).join('')||'<p>Choose at least one area that matters to you below.</p>';
+ // history: quarterly points, ending at the newest connection
+ now.hist=[];if(dated.length){const end=dated.at(-1).d,first=Math.max(dated[0].d,end-8*365.25*864e5),step=Math.max((end-first)/24,864e5),o=sum(P.filter(p=>p.d===null));let j=0;for(let i=0,t=first;i<=24;i++,t=first+step*i){const cut=i===24?end:t;while(j<dated.length&&dated[j].d<=cut){for(const k in dated[j].a)o[k]=(o[k]||0)+dated[j].a[k];j++}now.hist.push([cut,total(o),j])}}
+ draw();
+ const best=A.map(a=>{const q={...pts,[a.k]:(pts[a.k]||0)+9};return{a,to:Math.round(areaScore(a,q[a.k])),from:Math.round(areaScore(a,pts[a.k]||0)),sc:Math.round(total(q)),g:total(q)-total(pts)}}).sort((x,y)=>y.g-x.g)[0];
+ $('next').textContent=!best?'':best.g<.05?'Every area you chose is at 100. Time to put the network to use.':`Three more ${best.a.add} would take ${best.a.n==='CEOs'?'CEOs':best.a.n.toLowerCase()} from ${best.from} to ${best.to}, and your score from ${sc} to ${best.sc}.`;
+ const none=$('cos').value.split('\n').map(x=>x.trim()).filter(Boolean).filter(x=>!P.some(p=>word(p.co.toLowerCase(),x.toLowerCase())));
+ $('miss').textContent=none.length?'You know no one yet at: '+none.join(', ')+'.':cos.length?'You know someone at every company on your list.':'';
+ if(!A.some(a=>a.k===tab))tab=A[0]?.k||'pmm';
+ $('tabs').innerHTML=A.map(a=>`<button type="button" data-k="${a.k}" aria-pressed="${a.k===tab}">${a.n}</button>`).join('');people();
+ try{localStorage.setItem(KEY,JSON.stringify({cos:$('cos').value,roles:$('roles').value,w:W}))}catch(e){}}
+function people(){const L=P.filter(p=>p.a[tab]).sort((x,y)=>y.a[tab]-x.a[tab]||(y.d||0)-(x.d||0)),S=all?L:L.slice(0,10);
+ $('people').innerHTML=S.map(p=>`<li><div>${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.n)}</a>`:`<b>${esc(p.n)}</b>`}<small>${esc([p.title,p.co].filter(Boolean).join(', '))}</small></div><button type="button" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.n)}">Remove</button></li>`).join('')||'<li>No one yet.</li>';
+ $('more').hidden=L.length<=10;$('more').textContent=all?'Show the first 10':`Show all ${L.length}`;$('undo').hidden=!gone.size}
+function draw(){const s=$('line'),H=now.hist,w=s.clientWidth,h=190,l=30,b=26,r=34;if(!w)return;if(H.length<2||H.at(-1)[0]-H[0][0]<864e5*2){s.innerHTML='';s.setAttribute('aria-label','No history');$('tip').textContent='Your file has no usable dates, so there is no history to show.';return}
+ const x=i=>l+i/(H.length-1)*(w-l-r),y=v=>10+(1-v/100)*(h-b-10),e=H.length-1;
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('aria-label',`Score rose from ${Math.round(H[0][1])} in ${mon(H[0][0])} to ${Math.round(H[e][1])} in ${mon(H[e][0])}`);
+ s.innerHTML=[0,50,100].map(v=>`<line x1="${l}" x2="${w-r}" y1="${y(v)}" y2="${y(v)}" stroke="#e6cfbb"/><text x="${l-6}" y="${y(v)+5}" text-anchor="end">${v}</text>`).join('')+`<text x="${l}" y="${h-4}">${mon(H[0][0])}</text><text x="${w-r}" y="${h-4}" text-anchor="end">${mon(H[e][0])}</text><path d="M${H.map((p,i)=>x(i)+' '+y(p[1])).join('L')}" fill="none" stroke="#0f5499" stroke-width="2"/><line id="cur" y1="10" y2="${h-b}" stroke="#990f3d" visibility="hidden"/><circle id="dot" cx="${x(e)}" cy="${y(H[e][1])}" r="5" fill="#0f5499" stroke="#fffaf5" stroke-width="2"/><text x="${x(e)+9}" y="${y(H[e][1])+5}" style="font-weight:700;fill:#2b2420">${Math.round(H[e][1])}</text>`;
+ const yr=H.at(-1)[0]-365*864e5,back=H.filter(p=>p[0]<=yr).at(-1),rest=()=>{$('cur').setAttribute('visibility','hidden');$('dot').setAttribute('cx',x(e));$('dot').setAttribute('cy',y(H[e][1]));const g=back?Math.round(H[e][1])-Math.round(back[1]):0;$('tip').textContent=back?(g>0?`Up ${g} ${g===1?'point':'points'} since ${mon(back[0])}.`:`No change since ${mon(back[0])}.`):''};rest();
+ s.onpointermove=ev=>{const i=Math.max(0,Math.min(e,Math.round((ev.clientX-s.getBoundingClientRect().left-l)/(w-l-r)*e)));$('cur').setAttribute('x1',x(i));$('cur').setAttribute('x2',x(i));$('cur').setAttribute('visibility','visible');$('dot').setAttribute('cx',x(i));$('dot').setAttribute('cy',y(H[i][1]));$('tip').textContent=`${mon(H[i][0])}: score ${Math.round(H[i][1])}, ${H[i][2].toLocaleString('en-US')} connections.`};s.onpointerleave=rest}
+const SAMPLE='You\'re looking at a made-up sample. Choose your file to see your own score.';
+async function take(f){if(!f)return;let L=null;try{L=readFile(await f.text())}catch(e){}
+ if(!L||!L.length){$('msg').textContent=/\.zip$/i.test(f.name)?'That\'s the zip. Unzip it first, then choose Connections.csv.':'That doesn\'t look like LinkedIn\'s Connections.csv. It should have columns for First Name, Company and Position.';return}
+ if($('cos').value===DC)$('cos').value='';if($('roles').value===DR)$('roles').value='';P=L;mine=true;gone.clear();all=false;$('reset').hidden=false;const nt=L.filter(p=>!p.title).length;$('msg').textContent=`Read ${L.length.toLocaleString('en-US')} connections.`+(nt?` ${nt} ${nt===1?'has':'have'} no job title in the file and can only count toward your target companies.`:'')+' Add your own target companies below.';run()}
+$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');take(e.dataTransfer.files[0])});
+$('reset').onclick=()=>{if(!$('cos').value&&!$('roles').value){$('cos').value=DC;$('roles').value=DR}P=sample();mine=false;gone.clear();$('reset').hidden=true;$('msg').textContent=SAMPLE;run()};
+let timer;for(const i of['cos','roles'])$(i).oninput=()=>{clearTimeout(timer);timer=setTimeout(run,300)};
+$('imp').onchange=e=>{W[e.target.id.slice(2)]=+e.target.value;run()};
+$('tabs').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;all=false;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));people()}};
+$('people').onclick=e=>{const id=e.target.dataset.id;if(id!==undefined){gone.add(id);run()}};
+$('more').onclick=()=>{all=!all;people()};$('undo').onclick=()=>{gone.clear();run()};
+$('copy').onclick=async()=>{const t=`${mine?'My':'Sample'} LinkedIn network score: ${now.sc} out of 100\n`+now.A.map(a=>`${a.n}: ${Math.round(areaScore(a,now.pts[a.k]||0))}`).join('\n')+`\nConnections: ${P.length}`;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied.'}catch(e){$('copied').textContent=t}};
+$('msg').textContent=SAMPLE;const ro=new ResizeObserver(()=>now&&draw());ro.observe($('line'));run();
+window.netScore={classify,readFile};
+}</script>
+</body></html>
